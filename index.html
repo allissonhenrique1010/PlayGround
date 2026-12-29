@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>O Fardo da Vila</title>
   <style>
-    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#06090d;font-family:Georgia,"Times New Roman",serif;color:#eee}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#91b7d2;font-family:Georgia,"Times New Roman",serif;color:#eee}
     canvas{display:block}.hud{position:fixed;z-index:5;pointer-events:none}.top{top:18px;left:18px}.title{font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#d9c18b;text-shadow:0 2px 8px #000}.objective{margin-top:7px;font-size:14px;color:#e8e4dc;text-shadow:0 2px 8px #000}
     .prompt{position:fixed;z-index:8;left:50%;bottom:21%;transform:translateX(-50%);padding:9px 14px;background:rgba(8,10,13,.82);border:1px solid rgba(216,193,139,.38);border-radius:5px;font-size:16px;opacity:0;transition:.18s;text-shadow:0 1px 3px #000}
     .prompt.show{opacity:1}.dialogue{position:fixed;z-index:9;left:50%;bottom:28px;width:min(680px,calc(100% - 30px));transform:translate(-50%,140%);padding:18px 22px;background:linear-gradient(90deg,rgba(8,10,12,.96),rgba(20,22,25,.94));border-left:3px solid #b79a5b;border-radius:4px;box-shadow:0 12px 40px #0009;transition:.35s}
@@ -26,11 +26,12 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x090d12,.018);
+const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x9fb8c9,.009);
+scene.background=new THREE.Color(0x91b7d2);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300); camera.position.set(0,5,10);
 const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x91a8ba,0x34302a,.82));
-const moon=new THREE.DirectionalLight(0xb7cad5,2.25); moon.position.set(-25,35,10); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); moon.shadow.camera.left=-35;moon.shadow.camera.right=35;moon.shadow.camera.top=35;moon.shadow.camera.bottom=-35;scene.add(moon);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x6c624e,1.65));
+const moon=new THREE.DirectionalLight(0xfff1c4,3.2); moon.name='sun'; moon.position.set(-30,55,25); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); moon.shadow.camera.left=-35;moon.shadow.camera.right=35;moon.shadow.camera.top=35;moon.shadow.camera.bottom=-35;scene.add(moon);
 const playerLight=new THREE.PointLight(0xffd09a,.9,15); playerLight.position.set(0,3,0); scene.add(playerLight);
 const keys={}, state={phase:'house',health:100,attacking:false,dialogue:null,over:false,enemy:null,finalTimer:0,allies:false};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyQ')attack()}); addEventListener('keyup',e=>keys[e.code]=false);
@@ -44,7 +45,7 @@ function createOgre(scale=1.15){const g=new THREE.Group();const skin=mat(0x526b4
 const player=createPerson(0x3d5d69,.9);player.position.set(0,0,5);scene.add(player);
 let jacob,portalHome,portalReturn,ogre,key,finalOgres=[],allies=[];
 function clearWorld(){while(scene.children.length>3){scene.remove(scene.children[3])}}
-function makeRain(){const geo=new THREE.BufferGeometry(),n=550,pos=[];for(let i=0;i<n;i++)pos.push((Math.random()-0.5)*80,Math.random()*35,(Math.random()-0.5)*80);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xa9bdd0,size:.035,transparent:true,opacity:.55}));scene.add(pts);scene.userData.rain=pts}
+function makeRain(){const geo=new THREE.BufferGeometry(),n=550,pos=[];for(let i=0;i<n;i++)pos.push((Math.random()-0.5)*80,Math.random()*35,(Math.random()-0.5)*80);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd5e8ef,size:.025,transparent:true,opacity:.28}));scene.add(pts);scene.userData.rain=pts}
 function makeHouse(){box(12,7,10,0x4a3b2e,0,3.5,-5);box(13,1,11,0x2c2824,0,7,-5);box(.25,5,.25,0x7b2c20,0,2.5,0.3);box(3.2,5.2,.25,0x302920,0,2.6,-.1);box(4.2,1.2,.35,0x1a1a1a,0,5.3,0.02);for(const x of [-4,4]){box(.18,1.6,.18,0x8d6c3d,x,3.4,0.05);const win=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({color:0xffaa55,transparent:true,opacity:.45}));win.position.set(x,3.4,.14);scene.add(win)}}
 function makeVillage(){ground(0,0x23291f,180);for(let i=0;i<12;i++){const a=i*.9,r=16+(i%4)*8,x=Math.cos(a)*r,z=Math.sin(a)*r-3;box(6,5,5,0x554736,x,2.5,z);box(6.8,.7,5.8,0x28231f,x,5.15,z);box(.25,3.8,.25,0x241c17,x,2,z+2.55);const win=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({color:0xff842e,transparent:true,opacity:.2}));win.position.set(x,2.8,z+2.58);scene.add(win)}for(let i=0;i<30;i++){const x=(Math.random()-.5)*70,z=(Math.random()-.5)*70;if(Math.abs(x)<12&&z>-12&&z<12)continue;cylinder(.15,.35,2.5,0x4b4435,x,1.25,z)}}
 function makePortal(x,z,name=false){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.16,10,32),new THREE.MeshBasicMaterial({color:name?0x77aaff:0x8cbcff,transparent:true,opacity:.9}));ring.position.y=2.2;g.add(ring);const core=new THREE.Mesh(new THREE.CircleGeometry(1.52,32),new THREE.MeshBasicMaterial({color:0x376a9c,transparent:true,opacity:.28,side:THREE.DoubleSide}));core.position.y=2.2;g.add(core);g.position.set(x,0,z);scene.add(g);return g}
